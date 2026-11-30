@@ -24,6 +24,60 @@ const linkClass =
 
 export const changelogPosts: ChangelogPost[] = [
   {
+    slug: 'emergency-card',
+    id: 'post-6',
+    number: '6',
+    title: 'Carry your emergency card',
+    subtitle:
+      "Print your Hemolog emergency card and keep it in your wallet so first responders have your bleeding disorder and recent treatment history when you can't speak for yourself.",
+    image: {
+      src: '/images/example-emergency-card.png',
+      alt: 'Example Hemolog emergency card showing a bleeding disorder header, QR code, hemophilia type, factor, and responder link',
+      width: 561,
+      height: 337,
+    },
+    body: (
+      <>
+        <p>
+          Emergency service workers are trained to check wallets for medical ID
+          cards when someone is injured or unconscious. If you have a bleeding
+          disorder and can't speak for yourself, a card in your wallet
+          immediately tells paramedics and ER staff what they're dealing
+          with—and what factor to treat you with.
+        </p>
+        <p>
+          What makes the Hemolog emergency card different from a standard
+          medical alert card is the QR code and short link printed right on the
+          front. When a responder scans it with their phone, it opens your
+          responder page with your hemophilia details and your three most recent
+          treatment logs. That can let them know right away if you've recently
+          infused and already have factor in your system, along with the date
+          and dose, without exposing the rest of your history.
+        </p>
+        <p>
+          To set yours up, head to your{' '}
+          <Link href='/app/profile' className={linkClass}>
+            Profile
+          </Link>{' '}
+          page and make sure the <strong>About you</strong> section has your
+          hemophilia type, severity, and factor number filled in. Once that's
+          saved, click <strong>Print your card</strong> to open the wallet-sized
+          print layout, print it out, cut along the dashed border, and tuck it
+          into your wallet (or keep a spare in your glove box).
+        </p>
+        <p>
+          Want to see what a first responder sees when they scan a card? You can
+          preview the{' '}
+          <Link href='/emergency/example' className={linkClass}>
+            example emergency page
+          </Link>{' '}
+          anytime, or click the link on your own card to check yours before you
+          print.
+        </p>
+      </>
+    ),
+  },
+  {
     slug: 'api-enhancements',
     id: 'post-5',
     number: '5',
