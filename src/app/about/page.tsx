@@ -58,10 +58,18 @@ const About = (): ReactElement => {
           <figure className='mt-10'>
             <Image
               src='/images/insights-example.png'
-              alt='Insights example'
-              width={487}
-              height={337}
-              className='h-auto w-full rounded-2xl border border-line bg-surface'
+              alt='Hemolog insights dashboard showing treatment counts, most affected area, biggest cause, factor units, and annual overview chart'
+              width={1960}
+              height={1505}
+              className='h-auto w-full rounded-2xl border border-line bg-surface dark:hidden'
+              sizes='(min-width: 720px) 672px, 100vw'
+            />
+            <Image
+              src='/images/insights-example-dark.png'
+              alt='Hemolog insights dashboard showing treatment counts, most affected area, biggest cause, factor units, and annual overview chart'
+              width={1960}
+              height={1505}
+              className='hidden h-auto w-full rounded-2xl border border-line bg-surface dark:block'
               sizes='(min-width: 720px) 672px, 100vw'
             />
             <figcaption className='mt-3 text-sm leading-relaxed text-slate'>

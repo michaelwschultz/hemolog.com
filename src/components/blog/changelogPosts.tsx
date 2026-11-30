@@ -12,6 +12,7 @@ export interface ChangelogPost {
   subtitle: ReactNode
   image: {
     src: string
+    darkSrc?: string
     alt: string
     width: number
     height: number
@@ -40,6 +41,7 @@ export const changelogPosts: ChangelogPost[] = [
     ),
     image: {
       src: '/images/changelog/api-concept.svg',
+      darkSrc: '/images/changelog/api-concept-dark.svg',
       alt: 'Diagram of the Hemolog API connecting Raycast and AI agents',
       width: 800,
       height: 400,
@@ -114,9 +116,10 @@ export const changelogPosts: ChangelogPost[] = [
       "It's finally here. Monoclonal antibodies officially can treat hemophilia, giving us a new method of getting our medicine in our body and a whole lot more.",
     image: {
       src: '/images/changelog/about-you.png',
-      alt: 'About you section of the profile page',
-      width: 543,
-      height: 390,
+      darkSrc: '/images/changelog/about-you-dark.png',
+      alt: 'About you section of the profile page highlighting Hemlibra under Monoclonal antibody and Monthly injection frequency',
+      width: 1440,
+      height: 884,
     },
     body: (
       <>
@@ -166,9 +169,10 @@ export const changelogPosts: ChangelogPost[] = [
     subtitle: 'Hemolog is back and better than ever',
     image: {
       src: '/images/insights-example.png',
-      alt: 'Insights',
-      width: 487,
-      height: 337,
+      darkSrc: '/images/insights-example-dark.png',
+      alt: 'Hemolog insights dashboard showing treatment stats and annual overview chart',
+      width: 1960,
+      height: 1505,
     },
     body: (
       <>
@@ -236,15 +240,38 @@ export function ChangelogEntry({
         </p>
         {post.body}
       </div>
-      <Image
-        src={post.image.src}
-        alt={post.image.alt}
-        width={post.image.width}
-        height={post.image.height}
-        priority={full}
-        className='mt-6 h-auto w-full rounded-2xl border border-line bg-surface'
-        sizes='(min-width: 720px) 672px, 100vw'
-      />
+      {post.image.darkSrc ? (
+        <>
+          <Image
+            src={post.image.src}
+            alt={post.image.alt}
+            width={post.image.width}
+            height={post.image.height}
+            priority={full}
+            className='mt-6 h-auto w-full rounded-2xl border border-line bg-surface dark:hidden'
+            sizes='(min-width: 720px) 672px, 100vw'
+          />
+          <Image
+            src={post.image.darkSrc}
+            alt={post.image.alt}
+            width={post.image.width}
+            height={post.image.height}
+            priority={full}
+            className='mt-6 hidden h-auto w-full rounded-2xl border border-line bg-surface dark:block'
+            sizes='(min-width: 720px) 672px, 100vw'
+          />
+        </>
+      ) : (
+        <Image
+          src={post.image.src}
+          alt={post.image.alt}
+          width={post.image.width}
+          height={post.image.height}
+          priority={full}
+          className='mt-6 h-auto w-full rounded-2xl border border-line bg-surface'
+          sizes='(min-width: 720px) 672px, 100vw'
+        />
+      )}
       {full ? (
         <div className='mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-5'>
           <p className='text-sm text-slate'>
