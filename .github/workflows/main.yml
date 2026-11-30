@@ -133,6 +133,7 @@ jobs:
         uses: cypress-io/github-action@v7
         with:
           install: false
+          browser: chrome
         env:
           FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
           FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
