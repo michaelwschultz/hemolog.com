@@ -98,10 +98,9 @@ const nextConfig = {
     ]
   },
 
-  // Enable experimental features if needed (uncomment as required)
-  // experimental: {
-  //   optimizeCss: true,
-  // },
+  experimental: {
+    agentUpgrade: 'security',
+  },
 
   // Production optimizations
   // ...(process.env.NODE_ENV === 'production' && {

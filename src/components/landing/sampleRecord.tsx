@@ -1,16 +1,16 @@
 import type { ReactElement } from 'react'
 
 const rows = [
-  { date: '14 Oct', why: 'Prophy', units: '3,000', bleed: false },
-  { date: '11 Oct', why: 'Bleed · right ankle', units: '2,000', bleed: true },
-  { date: '08 Oct', why: 'Prophy', units: '3,000', bleed: false },
+  { date: '14 Oct', why: 'Prophy', units: '3,230', bleed: false },
+  { date: '11 Oct', why: 'Bleed · right ankle', units: '6,460', bleed: true },
+  { date: '08 Oct', why: 'Prophy', units: '3,230', bleed: false },
   {
     date: '04 Oct',
     why: 'Preventative · before a hike',
-    units: '1,500',
+    units: '3,230',
     bleed: false,
   },
-  { date: '01 Oct', why: 'Prophy', units: '3,000', bleed: false },
+  { date: '01 Oct', why: 'Prophy', units: '3,230', bleed: false },
 ]
 
 export default function SampleRecord(): ReactElement {
@@ -56,7 +56,7 @@ export default function SampleRecord(): ReactElement {
         </tbody>
       </table>
       <p className='border-t border-line px-5 py-3 font-mono text-xs leading-relaxed text-slate'>
-        In this stretch: 1 bleed, right ankle, 12,500 IU.
+        In this stretch: 1 bleed, right ankle, 19,380 IU.
       </p>
     </figure>
   )
