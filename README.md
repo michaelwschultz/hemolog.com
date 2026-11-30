@@ -1,5 +1,3 @@
-[![CodeFactor](https://www.codefactor.io/repository/github/michaelwschultz/hemolog.com/badge)](https://www.codefactor.io/repository/github/michaelwschultz/hemolog.com)
-
 ![Hemolog Banner](public/images/github-banner.png)
 
 A rebirth of my popular medication tracking app for people living with hemophilia. Available for free at hemolog.com
@@ -9,8 +7,6 @@ A rebirth of my popular medication tracking app for people living with hemophili
 - Open source
 
 Hemolog is free but if you'd like to [Donate](https://github.com/sponsors/michaelwschultz), that would be awesome.
-
-![Alt](https://repobeats.axiom.co/api/embed/21de8fa02c11c73c8fa032c74256b60f712d90f7.svg "Repobeats analytics image")
 
 ## Features
 
