@@ -16,20 +16,20 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           run_install: false
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -39,7 +39,7 @@ jobs:
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
 
       - name: Cache pnpm store
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -47,7 +47,7 @@ jobs:
             pnpm-store-${{ runner.os }}-
 
       - name: Cache Cypress binary
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/Cypress
           key: cypress-binary-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -67,20 +67,20 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           run_install: false
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -90,7 +90,7 @@ jobs:
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
 
       - name: Cache pnpm store
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -98,7 +98,7 @@ jobs:
             pnpm-store-${{ runner.os }}-
 
       - name: Cache Cypress binary
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/Cypress
           key: cypress-binary-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -109,16 +109,32 @@ jobs:
         run: pnpm install --frozen-lockfile # optional, --immutable
 
       - name: Start firebase in background
-        run: pnpm firebase &
+        run: nohup pnpm firebase > /tmp/firebase.log 2>&1 &
 
-      - name: Start app and run tests
-        uses: cypress-io/github-action@v4
+      - name: Build and start app
+        run: |
+          pnpm build
+          nohup pnpm start > /tmp/next.log 2>&1 &
+          for url in http://localhost:8082 http://localhost:8081 http://localhost:3000; do
+            echo "Waiting for $url..."
+            timeout 60 bash -c "until curl -s -o /dev/null '$url'; do sleep 1; done"
+          done
+        env:
+          FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
+          FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
+          FIRESTORE_EMULATOR_HOST: "localhost:8082"
+          NEXT_PUBLIC_USE_EMULATORS: true
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: "hemolog"
+          NEXT_PUBLIC_FIREBASE_DATABASE_URL: "https://hemolog.firebaseio.com"
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "hemolog.firebaseapp.com"
+          NEXT_PUBLIC_FIREBASE_PUBLIC_API_KEY: "AIzaSyAPx5LT_hLOlxw9FiTa9TaEL9SxcZJV5Ks"
+
+      - name: Run E2E tests
+        uses: cypress-io/github-action@v7
         with:
-          build: pnpm build
-          start: pnpm start
-          wait-on: 'http://localhost:8082, http://localhost:8081, http://localhost:3000'
           install: false
-        env: 
+          browser: chrome
+        env:
           FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
           FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
           FIRESTORE_EMULATOR_HOST: "localhost:8082"
