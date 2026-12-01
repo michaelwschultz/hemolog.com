@@ -56,7 +56,7 @@
     "nanoid": "^5.1.16",
     "react-hot-toast": "^2.6.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": "pnpm lint:fix"
