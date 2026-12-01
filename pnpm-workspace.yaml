@@ -1,5 +1,8 @@
 packages: null
 
+overrides:
+  '@grpc/grpc-js': ^1.14.7
+
 allowBuilds:
   '@firebase/util': true
   cypress: true
