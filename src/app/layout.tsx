@@ -79,6 +79,7 @@ export const metadata: Metadata = {
   description:
     'Back and better than ever! Hemolog 2 provides real-time insights on your hemophilia treatment regimen for free.',
   openGraph: {
+    siteName: 'Hemolog',
     url: 'https://hemolog.com',
     type: 'website',
     title: 'Hemolog',
