@@ -1,3 +1,5 @@
+import type { EmergencyContact } from '@/lib/types/person'
+
 export interface ApiKeyEntry {
   id: string
   key: string
@@ -16,6 +18,7 @@ export interface UserType {
   medication?: string
   monoclonalAntibody?: string
   injectionFrequency?: string
+  emergencyContacts?: EmergencyContact[]
   photoUrl?: string
   provider?: string
   token?: string

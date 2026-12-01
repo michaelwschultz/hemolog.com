@@ -1,3 +1,9 @@
+export interface EmergencyContact {
+  name: string
+  relationship: string
+  phone: string
+}
+
 export interface Person {
   alertId: string
   name?: string
@@ -10,4 +16,5 @@ export interface Person {
   injectionFrequency?: string
   factor?: number
   apiKey?: string
+  emergencyContacts?: EmergencyContact[]
 }

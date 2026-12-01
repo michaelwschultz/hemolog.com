@@ -22,7 +22,7 @@ const Emergency = (): ReactElement => {
   }
 
   const { person, treatments, isLoading, isError, error } =
-    useEmergencyUserQuery(isExample ? 'mike29' : alertId)
+    useEmergencyUserQuery(alertId)
 
   // During SSR and initial hydration, show loading state to prevent mismatch
   const displayLoading = !mounted || isLoading
@@ -91,7 +91,11 @@ const Emergency = (): ReactElement => {
         )}
 
         {mounted && person && (
-          <EmergencyInfo person={person} treatments={treatments} />
+          <EmergencyInfo
+            person={person}
+            treatments={treatments}
+            isExample={isExample}
+          />
         )}
       </main>
       <Footer />

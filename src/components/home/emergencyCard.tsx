@@ -1,8 +1,8 @@
 'use client'
-import Link from 'next/link'
-import React, { type ReactElement } from 'react'
-import QRCode from 'react-qr-code'
 
+import Link from 'next/link'
+import type { ReactElement } from 'react'
+import QRCode from 'react-qr-code'
 import { useAuth } from '@/lib/auth'
 import { useUserQuery } from '@/lib/hooks/useUserQuery'
 
@@ -10,130 +10,199 @@ interface Props {
   forPrint?: boolean
 }
 
-export default function EmergencyCard({ forPrint }: Props): ReactElement {
+function formatDiagnosis(
+  severity?: string,
+  hemophiliaType?: string
+): string | null {
+  const cleanSeverity = severity?.trim()
+  const cleanType = hemophiliaType?.trim()
+
+  if (cleanType === 'Von Willebrand Disease') {
+    return cleanSeverity ? `${cleanSeverity} ${cleanType}` : cleanType
+  }
+  if (cleanType) {
+    return cleanSeverity
+      ? `${cleanSeverity} Hemophilia ${cleanType}`
+      : `Hemophilia ${cleanType}`
+  }
+  if (cleanSeverity) {
+    return `${cleanSeverity} bleeding disorder`
+  }
+  return null
+}
+
+export default function EmergencyCard({
+  forPrint = false,
+}: Props): ReactElement {
   const { user } = useAuth()
-  const { person } = useUserQuery(user?.uid)
+  const { person, isLoading } = useUserQuery(user?.uid)
 
   // The auth profile may lack a photo (e.g. the seeded test user); the
   // Firestore person doc carries the same avatar, so use it as a fallback.
   const photoUrl = user?.photoUrl ?? person?.photoUrl ?? undefined
+  const alertId = person?.alertId ?? user?.alertId
+  const alertDisplayUrl = alertId
+    ? `hemolog.com/emergency/${alertId}`
+    : 'hemolog.com/emergency/...'
+  const alertHref = alertId ? `/emergency/${alertId}` : null
+  const diagnosis = formatDiagnosis(person?.severity, person?.hemophiliaType)
 
-  // Check if we're on mobile - use a simple approach for now
-  const [isMobile, setIsMobile] = React.useState(false)
-
-  React.useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 640) // Tailwind's sm breakpoint
-    }
-
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
-
-  if (isMobile) {
-    forPrint = true
+  if (forPrint) {
+    return (
+      <div
+        className='emergency-card relative h-48 w-80 overflow-hidden rounded-xl bg-white shadow-lg'
+        suppressHydrationWarning
+      >
+        <div className='relative h-14 w-full bg-primary-500'>
+          <div className='absolute inset-y-0 left-0 flex flex-col justify-center px-4'>
+            <p className='m-0 text-xs leading-[15px] font-bold text-white'>
+              Emergency
+            </p>
+            <p className='m-0 text-xs leading-[15px] font-bold text-white'>
+              Bleeding Disorder
+            </p>
+          </div>
+          {photoUrl ? (
+            <img
+              src={photoUrl}
+              alt='User avatar'
+              className='absolute top-[26px] right-2 h-15 w-15 rounded-full border-4 border-white object-cover'
+            />
+          ) : null}
+        </div>
+        <div className='h-2' />
+        <div className='flex gap-3 p-2'>
+          <div className='shrink-0'>
+            <div className='relative h-24 w-24 rounded-lg border-[3px] border-primary-500 p-1.5'>
+              {alertId ? (
+                <QRCode value={`https://${alertDisplayUrl}`} size={80} />
+              ) : (
+                <div className='h-full w-full animate-pulse rounded bg-line' />
+              )}
+              <img
+                src='/images/blood-drop.png'
+                alt=''
+                aria-hidden='true'
+                className='absolute -top-4.5 left-[34px] h-6 w-6 border-none'
+              />
+            </div>
+          </div>
+          <div className='min-w-0 flex-1 pl-1'>
+            <p className='m-0 truncate text-xs leading-[15px] font-semibold text-night'>
+              {person?.name || user?.name}
+            </p>
+            {diagnosis ? (
+              <p className='m-0 text-xs leading-[15px] text-night/70'>
+                {diagnosis}
+              </p>
+            ) : null}
+            {person?.factor ? (
+              <p className='m-0 text-xs leading-[15px] text-night/70'>
+                Treat with factor {person.factor}
+              </p>
+            ) : null}
+            <div className='pt-2'>
+              <p className='m-0 mb-0.5 text-xs font-semibold text-night'>
+                Scan or visit for treatment history
+              </p>
+              <p className='m-0 break-all text-[11px] leading-[14px] text-primary-600'>
+                {alertDisplayUrl}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
   }
-
-  const alertUrl = `hemolog.com/emergency/${person?.alertId}`
 
   return (
     <div
-      className={`relative bg-white ${forPrint ? 'w-80 h-48' : 'w-[525px] h-[300px]'} rounded-xl overflow-hidden shadow-lg emergency-card`}
+      className='emergency-card relative w-full max-w-[525px] overflow-hidden rounded-2xl border border-line bg-white shadow-md'
       suppressHydrationWarning
     >
-      <div
-        className={`relative bg-primary-500 w-full ${forPrint ? 'h-14' : 'h-[90px]'}`}
-      >
-        <div
-          className={`absolute inset-y-0 left-0 flex flex-col justify-center ${forPrint ? 'px-4' : 'px-6'}`}
-        >
-          <h2
-            className={`text-white p-0 m-0 font-bold ${forPrint ? 'text-xs leading-[15px]' : 'text-xl leading-7'}`}
-          >
-            Bleeding Disorder
-          </h2>
-          <h2
-            className={`text-white p-0 m-0 font-bold ${forPrint ? 'text-xs leading-[15px]' : 'text-xl leading-7'}`}
-          >
+      <div className='relative flex h-[72px] w-full items-center bg-primary-500 px-5 sm:h-[84px] sm:px-6'>
+        <div>
+          <p className='m-0 text-base leading-tight font-bold text-white sm:text-lg'>
             Emergency
-          </h2>
+          </p>
+          <p className='m-0 text-base leading-tight font-bold text-white sm:text-lg'>
+            Bleeding Disorder
+          </p>
         </div>
 
-        {photoUrl && (
+        {photoUrl ? (
           <img
             src={photoUrl}
-            alt='User avatar'
-            className={`absolute rounded-full border-white ${forPrint ? 'right-2 top-[26px] w-15 h-15 border-4' : 'right-3 top-[40px] w-25 h-25 border-8'}`}
+            alt={person?.name || user?.name || 'User avatar'}
+            className='absolute top-[30px] right-4 h-16 w-16 rounded-full border-4 border-white object-cover shadow-sm sm:top-[34px] sm:h-20 sm:w-20 sm:border-[6px]'
           />
-        )}
+        ) : null}
       </div>
-      <div className={forPrint ? 'h-2' : 'h-4'} />
-      <div className={`flex gap-3 ${forPrint ? 'p-2' : 'p-4'}`}>
-        <div className='flex-[7]'>
-          <div
-            className={`relative rounded-lg border-primary-500 ${forPrint ? 'w-24 h-24 p-1.5 border-[3px]' : 'w-[148px] h-[148px] p-2 border-[4px]'}`}
-          >
-            {person ? (
+
+      <div className='flex flex-col gap-4 p-4 pt-6 sm:flex-row sm:items-center sm:gap-5 sm:p-5 sm:pt-7'>
+        <div className='shrink-0 self-start sm:self-center'>
+          <div className='relative h-[116px] w-[116px] rounded-xl border-[3px] border-primary-500 bg-white p-2 sm:h-[132px] sm:w-[132px]'>
+            {alertId && !isLoading ? (
               <QRCode
-                value={`https://${alertUrl}`}
-                size={forPrint ? 80 : 124}
+                value={`https://${alertDisplayUrl}`}
+                size={112}
+                style={{ width: '100%', height: '100%' }}
               />
             ) : (
-              <div className='flex justify-center items-center h-full'>
-                <div className='animate-spin rounded-full h-6 w-6 border-b-2 border-primary-500'></div>
-              </div>
+              <div
+                className='h-full w-full animate-pulse rounded bg-line/70'
+                aria-hidden='true'
+              />
             )}
             <img
               src='/images/blood-drop.png'
-              alt='Blood drop'
-              className={`absolute border-none ${forPrint ? 'left-[34px] -top-4.5 w-6 h-6' : 'left-14 -top-6 w-8 h-8'}`}
+              alt=''
+              aria-hidden='true'
+              className='absolute -top-4 left-1/2 h-7 w-7 -translate-x-1/2 border-none'
             />
           </div>
         </div>
-        <div className='flex-[17]'>
-          {person ? (
-            <div className={forPrint ? 'pl-2' : 'pl-4'}>
-              <h3
-                className={`text-night p-0 m-0 ${forPrint ? 'text-xs leading-[15px]' : 'text-base leading-6'}`}
-              >
-                {person?.name}
-              </h3>
-              <h5
-                className={`text-night/70 p-0 m-0 font-normal ${forPrint ? 'text-xs leading-[15px]' : 'text-base leading-6'}`}
-              >
-                {person?.severity} Hemophilia {person?.hemophiliaType}
-              </h5>
-              {person?.factor && (
-                <h5
-                  className={`text-night/70 p-0 m-0 font-normal ${forPrint ? 'text-xs leading-[15px]' : 'text-base leading-6'}`}
-                >
-                  Treat with factor {person.factor}
-                </h5>
-              )}
-              <div className={forPrint ? 'pt-2' : 'pt-4'}>
-                <h4
-                  className={`text-night text-lg font-semibold mb-2 ${forPrint ? 'text-xs' : ''}`}
-                >
-                  Scan or visit for treatment history
-                </h4>
-                <div className='group relative'>
-                  <Link
-                    href={`https://${alertUrl}`}
-                    className={`text-primary-500 p-0 m-0 ${forPrint ? 'text-xs leading-[15px]' : 'text-base leading-6'}`}
-                  >
-                    <h4>{alertUrl}</h4>
-                  </Link>
-                  <div className='absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-night text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap'>
-                    Visit your page to preview what others will see.
-                  </div>
-                </div>
-              </div>
+
+        <div className='min-w-0 flex-1'>
+          {isLoading && !person ? (
+            <div className='animate-pulse space-y-2.5' aria-hidden='true'>
+              <div className='h-5 w-36 rounded bg-line' />
+              <div className='h-4 w-48 rounded bg-line/70' />
+              <div className='h-4 w-32 rounded bg-line/70' />
+              <div className='mt-3 h-4 w-52 rounded bg-line/70' />
             </div>
           ) : (
-            <div className='flex justify-center items-center h-full'>
-              <div className='animate-spin rounded-full h-6 w-6 border-b-2 border-primary-500'></div>
-            </div>
+            <>
+              <p className='m-0 text-base leading-snug font-semibold text-night'>
+                {person?.name || user?.name || 'Your name'}
+              </p>
+              <p className='m-0 mt-0.5 text-sm leading-snug text-night/75'>
+                {diagnosis || 'Add your diagnosis in About you'}
+              </p>
+              {person?.factor ? (
+                <p className='m-0 mt-0.5 text-sm leading-snug text-night/75'>
+                  Treat with factor {person.factor}
+                </p>
+              ) : null}
+
+              <div className='mt-3 border-t border-night/10 pt-3'>
+                <p className='m-0 text-xs font-semibold text-night'>
+                  Scan or visit for treatment history
+                </p>
+                {alertHref ? (
+                  <Link
+                    href={alertHref}
+                    className='mt-0.5 inline-block break-all font-mono text-xs text-primary-600 hover:underline'
+                  >
+                    {alertDisplayUrl}
+                  </Link>
+                ) : (
+                  <p className='m-0 mt-0.5 break-all font-mono text-xs text-night/60'>
+                    {alertDisplayUrl}
+                  </p>
+                )}
+              </div>
+            </>
           )}
         </div>
       </div>

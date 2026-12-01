@@ -204,8 +204,8 @@ export default function TreatmentModalContent(props: TreatmentModalProps) {
 
   return (
     <form id={formId} onSubmit={formik.handleSubmit} className='space-y-4'>
-      <fieldset className='m-0 border-0 p-0 pb-1'>
-        <legend className='mb-3 text-xs font-medium tracking-wide text-slate uppercase'>
+      <fieldset className='mx-0 mt-0 border-0 px-0 pt-0 pb-3'>
+        <legend className='mb-2 block text-sm font-medium text-ink'>
           Treatment type
         </legend>
         <div className='grid grid-cols-3 gap-3'>

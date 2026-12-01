@@ -88,7 +88,7 @@ export function Popup({ open, title, onClose, children, footer }: PopupProps) {
         tabIndex={-1}
         aria-label='Close dialog'
         onClick={onClose}
-        className='fixed inset-0 cursor-default bg-night/60'
+        className='fixed inset-0 cursor-default bg-night/60 backdrop-blur-[2px] dark:bg-black/75'
       />
       <div
         ref={dialogRef}
@@ -96,7 +96,7 @@ export function Popup({ open, title, onClose, children, footer }: PopupProps) {
         role='dialog'
         aria-modal='true'
         aria-labelledby={titleId}
-        className='relative z-10 flex max-h-[min(92dvh,100%)] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-xl outline-none min-[800px]:rounded-3xl'
+        className='relative z-10 flex max-h-[min(92dvh,100%)] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-line/80 bg-surface shadow-xl outline-none min-[800px]:rounded-3xl dark:border-white/12 dark:bg-[#1d242e] dark:shadow-2xl dark:ring-1 dark:ring-white/8'
       >
         <div className='flex shrink-0 items-center justify-between border-b border-line px-5 py-4'>
           <h2 id={titleId} className='m-0 text-lg font-semibold text-ink'>
