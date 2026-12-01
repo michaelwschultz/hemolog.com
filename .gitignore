@@ -56,3 +56,11 @@ cypress/screenshots/
 
 .vercel
 .env*
+AGENTS.md
+
+# local agent/tool configs (untracked)
+.agents/
+.claude/
+.cursor/
+.pi/
+skills-lock.json
