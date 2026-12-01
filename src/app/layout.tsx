@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { IBM_Plex_Mono, Outfit, Syne } from 'next/font/google'
 import { Analytics } from '@/components/shared/analytics'
 import { Providers } from './providers'
@@ -72,6 +73,27 @@ const plexMono = IBM_Plex_Mono({
 //     'apple-mobile-web-app-capable': 'yes',
 //   },
 // }
+
+export const metadata: Metadata = {
+  title: 'Hemolog',
+  description:
+    'Back and better than ever! Hemolog 2 provides real-time insights on your hemophilia treatment regimen for free.',
+  openGraph: {
+    url: 'https://hemolog.com',
+    type: 'website',
+    title: 'Hemolog',
+    description:
+      'Back and better than ever! Hemolog 2 provides real-time insights on your hemophilia treatment regimen for free.',
+    images: [{ url: 'https://hemolog.com/images/og-image.png' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Hemolog',
+    description:
+      'Back and better than ever! Hemolog 2 provides real-time insights on your hemophilia treatment regimen for free.',
+    images: [{ url: 'https://hemolog.com/images/og-image.png' }],
+  },
+}
 
 const googleRichResultsSchema = {
   '@context': 'https://schema.org',
