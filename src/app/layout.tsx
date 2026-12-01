@@ -75,7 +75,10 @@ const plexMono = IBM_Plex_Mono({
 // }
 
 export const metadata: Metadata = {
-  title: 'Hemolog',
+  title: {
+    default: 'Hemolog — Free Hemophilia Treatment Tracker & Insights',
+    template: '%s | Hemolog',
+  },
   description:
     'Back and better than ever! Hemolog 2 provides real-time insights on your hemophilia treatment regimen for free.',
   openGraph: {
