@@ -35,8 +35,8 @@ const About = (): ReactElement => {
             <p>
               Let's face it, there are some exciting developments in the world
               of Hemophilia research. Clinical trials are happening now across
-              the globe. Gene therapy is going to change things for the
-              better, it's just a matter of when it's available to all of us.
+              the globe. Gene therapy is going to change things for the better,
+              it's just a matter of when it's available to all of us.
             </p>
             <p>
               That being said, it's still important to keep track of your
@@ -50,8 +50,8 @@ const About = (): ReactElement => {
               your treatments and you get instant feedback.
             </p>
             <p>
-              Insights are something I always wanted in Hemolog, and now
-              they're finally here.
+              Insights are something I always wanted in Hemolog, and now they're
+              finally here.
             </p>
           </div>
 
@@ -73,16 +73,16 @@ const About = (): ReactElement => {
               sizes='(min-width: 720px) 672px, 100vw'
             />
             <figcaption className='mt-3 text-sm leading-relaxed text-slate'>
-              The joints that show up most, bleeds vs. prophy, and how one
-              year compares to the last
+              The joints that show up most, bleeds vs. prophy, and how one year
+              compares to the last
             </figcaption>
           </figure>
 
           <p className='mt-8 text-base leading-relaxed text-ink'>
             These insights are calculated as you log your treatments. Filter by
-            year to see your whole history at once. I've
-            chosen a few insights that are interesting to me. If you have
-            thoughts on what you would like to see, just let me know.
+            year to see your whole history at once. I've chosen a few insights
+            that are interesting to me. If you have thoughts on what you would
+            like to see, just let me know.
           </p>
 
           <p className='mt-8 text-sm leading-relaxed text-slate'>

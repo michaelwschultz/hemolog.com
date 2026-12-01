@@ -127,11 +127,11 @@ export default function EmergencyInfo(props: Props): React.ReactElement {
           </div>
 
           <div className='grid grid-cols-1 gap-3 md:grid-cols-2'>
-            {contacts.map((contact, index) => {
+            {contacts.map((contact) => {
               const telHref = toTelHref(contact.phone)
               return (
                 <div
-                  key={`${contact.name}-${contact.phone}-${index}`}
+                  key={`${contact.name}-${contact.phone}`}
                   className='surface flex items-center justify-between gap-4 p-4'
                 >
                   <div className='min-w-0 flex-1'>

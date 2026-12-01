@@ -242,7 +242,7 @@ async function postTreatmentByApiKey(
 export {
   getAllTreatments,
   getAllTreatmentsByApiKey,
-  getTreatment,
   getRecentUserTreatmentsByApiKey,
+  getTreatment,
   postTreatmentByApiKey,
 }

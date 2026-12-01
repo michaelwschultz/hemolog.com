@@ -60,8 +60,9 @@ export function getAuth(): Auth | null {
           authInstance,
           process.env.NEXT_PUBLIC_AUTH_EMULATOR_URL || 'http://localhost:9098',
           {
-          disableWarnings: true,
-        })
+            disableWarnings: true,
+          }
+        )
         authEmulatorConnected = true
       } catch (error) {
         // If emulator is already connected, Firebase throws an error

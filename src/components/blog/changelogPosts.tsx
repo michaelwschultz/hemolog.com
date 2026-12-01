@@ -113,8 +113,8 @@ export const changelogPosts: ChangelogPost[] = [
           <Link href='/docs' className={linkClass}>
             API docs page
           </Link>
-          : every endpoint, response shapes, and ready-to-run examples for
-          cURL, JavaScript, Shortcuts, and Python.
+          : every endpoint, response shapes, and ready-to-run examples for cURL,
+          JavaScript, Shortcuts, and Python.
         </p>
         <p>
           How it works: grab your API key from your{' '}
@@ -123,11 +123,11 @@ export const changelogPosts: ChangelogPost[] = [
           </Link>{' '}
           page and send it as an{' '}
           <code className='font-mono text-[13px]'>Authorization: Bearer</code>{' '}
-          header on each request. Keys are per-app — create as many as you
-          like, name them so you know what's using them, and revoke them
-          individually at any time (a revoked key stops working immediately).
-          Treat each key like a password: anyone who has it can read your
-          treatments and log new ones.
+          header on each request. Keys are per-app — create as many as you like,
+          name them so you know what's using them, and revoke them individually
+          at any time (a revoked key stops working immediately). Treat each key
+          like a password: anyone who has it can read your treatments and log
+          new ones.
         </p>
       </>
     ),

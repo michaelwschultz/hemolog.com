@@ -70,7 +70,9 @@ const nextConfig = {
       {
         // Keep crawlers (incl. AI bots) out of emergency responder pages
         source: '/emergency/:path*',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noai, noimageai' }],
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noai, noimageai' },
+        ],
       },
       {
         // Apply to all API routes

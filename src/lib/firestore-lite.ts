@@ -244,6 +244,6 @@ export async function softDeleteDocument(
   await setDoc(docRef, { deletedAt: new Date().toISOString() }, { merge: true })
 }
 
+export type { DocumentData, QueryConstraint }
 // Re-export query helpers for building constraints
-export { collection, doc, query, where, limit, orderBy }
-export type { QueryConstraint, DocumentData }
+export { collection, doc, limit, orderBy, query, where }
