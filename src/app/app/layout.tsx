@@ -3,9 +3,9 @@
 import type { ReactElement, ReactNode } from 'react'
 import { useEffect } from 'react'
 import { AppNav } from '@/components/home/AppNav'
+import AppFooter from '@/components/home/appFooter'
 import Header from '@/components/home/header'
 import { track } from '@/components/shared/analytics'
-import Footer from '@/components/shared/footer'
 import { appVersion } from '@/lib/appVersion'
 import { ProtectRoute, useAuth } from '@/lib/auth'
 
@@ -36,7 +36,7 @@ export default function AppLayout({
           <AppNav />
           {children}
         </main>
-        <Footer />
+        <AppFooter />
       </div>
     </ProtectRoute>
   )

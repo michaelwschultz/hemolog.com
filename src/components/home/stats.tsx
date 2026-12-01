@@ -1,6 +1,5 @@
-import { type ReactElement, useState } from 'react'
+import type { ReactElement } from 'react'
 import _ from 'underscore'
-import FeedbackModal from '@/components/home/feedbackModal'
 import StatCard from '@/components/home/statCard'
 import { TreatmentTypeEnum } from '@/lib/db/treatments'
 import { filterTreatments } from '@/lib/helpers'
@@ -8,21 +7,25 @@ import { useTreatmentsQuery } from '@/lib/hooks/useTreatmentsQuery'
 
 const COST_OF_FACTOR = 1.66
 
+const currencyFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+})
+
 interface StatsProps {
   filterYear: string
 }
 
 export default function Stats(props: StatsProps): ReactElement {
   const { filterYear } = props
-  const { data, isLoading, isError, error } = useTreatmentsQuery()
+  const { data, isLoading, isError, error, refetch } = useTreatmentsQuery()
 
   const filteredTreatments = filterTreatments(data, filterYear)
-  const [feedbackModal, setFeedbackModal] = useState(false)
 
   if (isLoading) {
     return (
-      <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
-        <StatCard value='' label='' loading />
+      <div className='grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4'>
         <StatCard value='' label='' loading />
         <StatCard value='' label='' loading />
         <StatCard value='' label='' loading />
@@ -36,21 +39,23 @@ export default function Stats(props: StatsProps): ReactElement {
 
   if (isError || error) {
     return (
-      <div className='note note-urgent'>
-        <div className='note-title'>Couldn't load insights</div>
-        <p className='text-sm text-slate'>
-          The database didn't respond. Refresh the page to try again.
-        </p>
+      <div className='note note-urgent flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+        <div>
+          <div className='note-title'>Couldn't load insights</div>
+          <p className='text-sm text-slate'>
+            The database didn't respond. Try again in a moment.
+          </p>
+        </div>
+        <button
+          type='button'
+          onClick={() => refetch()}
+          className='btn btn-secondary btn-sm shrink-0 self-start sm:self-center'
+        >
+          Try again
+        </button>
       </div>
     )
   }
-
-  // TODO(michael) there has to be a better way to understand this data without
-  // iterating through it so many times. Iterating through it once would be a lot better
-  // but doing it on the server would be even better.
-
-  // Another idea could be to make all these cards individual components as the logic
-  // could get a lot more complicated for some of them.
 
   const numberOfTreatments = filteredTreatments.length
   const affectedAreas = filteredTreatments.map((entry) => entry.sites)
@@ -58,16 +63,18 @@ export default function Stats(props: StatsProps): ReactElement {
   const numberOfBleeds = filteredTreatments.filter(
     (entry) => entry.type === TreatmentTypeEnum.BLEED
   ).length
-  let mostAffectedArea: unknown
-  let biggestCause: unknown
+
+  let mostAffectedArea: string | undefined
+  let biggestCause: string | undefined
   try {
-    mostAffectedArea = _.chain(affectedAreas)
+    const areaResult = _.chain(affectedAreas)
       .compact()
       .countBy()
       .pairs()
       .max(_.last)
       .head()
       .value()
+    mostAffectedArea = typeof areaResult === 'string' ? areaResult : undefined
   } catch (err) {
     if (err instanceof Error) {
       throw err
@@ -76,13 +83,14 @@ export default function Stats(props: StatsProps): ReactElement {
   }
 
   try {
-    biggestCause = _.chain(causes)
+    const causeResult = _.chain(causes)
       .compact()
       .countBy()
       .pairs()
       .max(_.last)
       .head()
       .value()
+    biggestCause = typeof causeResult === 'string' ? causeResult : undefined
   } catch (err) {
     if (err instanceof Error) {
       throw err
@@ -111,62 +119,62 @@ export default function Stats(props: StatsProps): ReactElement {
     return longestStreak
   }
 
-  const getTotalUnits = () => {
-    let units = 0
-    for (const entry of filteredTreatments) {
-      units += entry.medication.units
-    }
-
-    return units
-  }
-
-  const totalUnits = getTotalUnits()
+  const totalUnits = filteredTreatments.reduce(
+    (sum, entry) => sum + (entry.medication.units || 0),
+    0
+  )
   const estimatedTotalCost = totalUnits * COST_OF_FACTOR
+  const costLabel =
+    filterYear === 'All time'
+      ? 'Estimated cost (all time)'
+      : `Estimated cost (${filterYear})`
 
   return (
-    <>
-      <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
-        <StatCard value={numberOfTreatments} label='Treatments' />
-        <StatCard value={numberOfBleeds} label='Bleeds' />
-        <StatCard
-          value={consecutiveProphyTreatments()}
-          label='Consecutive prophy treatments'
-        />
-        <StatCard
-          value={(mostAffectedArea as string) || 'Not enough data'}
-          label='Most affected area'
-        />
-        <StatCard
-          value={(biggestCause as string) || 'Not enough data'}
-          label='Biggest cause'
-        />
-        <StatCard
-          value={`~${totalUnits.toLocaleString()} iu`}
-          label='Units of factor'
-        />
-        {/* I think this is between $1.19 and $1.66 per unit based on this article
-            https://www.ashclinicalnews.org/spotlight/feature-articles/high-price-hemophilia/ */}
-        <div className='group relative'>
-          <StatCard
-            value={`$${estimatedTotalCost.toLocaleString()}`}
-            label='Estimated cost this year'
-          />
-          <div className='pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-lg bg-ink px-2 py-1 text-sm whitespace-nowrap text-paper opacity-0 transition-opacity group-hover:opacity-100'>
-            About $1.66 per unit
-          </div>
-        </div>
-        <div className='surface flex min-h-[116px] flex-col justify-between p-5'>
-          <div className='text-sm text-slate'>Missing something?</div>
-          <button
-            type='button'
-            onClick={() => setFeedbackModal(true)}
-            className='w-fit cursor-pointer text-sm font-medium text-primary-600 hover:text-primary-700'
-          >
-            Give feedback
-          </button>
-        </div>
-      </div>
-      <FeedbackModal visible={feedbackModal} setVisible={setFeedbackModal} />
-    </>
+    <div className='grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4'>
+      <StatCard value={numberOfTreatments} label='Treatments' />
+      <StatCard
+        value={numberOfBleeds}
+        label='Bleeds'
+        accent={
+          numberOfBleeds > 0
+            ? 'bleed'
+            : numberOfTreatments > 0
+              ? 'clear'
+              : 'none'
+        }
+        sublabel={
+          numberOfBleeds === 0 && numberOfTreatments > 0
+            ? 'Bleed-free'
+            : undefined
+        }
+      />
+      <StatCard
+        value={consecutiveProphyTreatments()}
+        label='Consecutive prophy treatments'
+      />
+      <StatCard
+        value={mostAffectedArea || '—'}
+        label='Most affected area'
+        sublabel={mostAffectedArea ? undefined : 'No bleed sites logged'}
+        muted={!mostAffectedArea}
+      />
+      <StatCard
+        value={biggestCause || '—'}
+        label='Biggest cause'
+        sublabel={biggestCause ? undefined : 'No bleed causes logged'}
+        muted={!biggestCause}
+      />
+      <StatCard
+        value={`${totalUnits.toLocaleString()} IU`}
+        label='Units of factor'
+      />
+      {/* Factor cost estimates range between $1.19 and $1.66 per IU:
+          https://www.ashclinicalnews.org/spotlight/feature-articles/high-price-hemophilia/ */}
+      <StatCard
+        value={currencyFormatter.format(estimatedTotalCost)}
+        label={costLabel}
+        sublabel='~$1.66 / IU'
+      />
+    </div>
   )
 }

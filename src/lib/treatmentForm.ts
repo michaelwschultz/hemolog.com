@@ -48,19 +48,22 @@ export function buildTreatmentPayload(
 ): TreatmentType {
   const isAntibody = values.type === TreatmentTypeEnum.ANTIBODY
   const isBleed = values.type === TreatmentTypeEnum.BLEED
-  const medicationBrand = isAntibody ? monoclonalAntibody || '' : values.brand
+  const medicationBrand = isAntibody
+    ? monoclonalAntibody || ''
+    : values.brand.trim()
+  const lot = values.lot?.trim() || ''
 
   return {
-    cause: isBleed ? values.cause : '',
+    cause: isBleed ? values.cause.trim() : '',
     createdAt: existingCreatedAt ?? new Date().toISOString(),
     deletedAt: null,
     date: values.date,
     medication: {
       brand: medicationBrand,
-      lot: isAntibody ? undefined : values.lot,
+      lot: isAntibody ? undefined : lot,
       units: isAntibody ? 0 : (parsePositiveUnits(values.units) ?? 0),
     },
-    sites: isBleed ? values.sites : '',
+    sites: isBleed ? values.sites.trim() : '',
     type: values.type,
     user,
   }
@@ -72,35 +75,61 @@ export function getTreatmentFormInitialValues(
   profileMedication: string | undefined,
   profileMonoclonalAntibody: string | undefined
 ): TreatmentFormValues {
-  const displayTreatment = treatment || previousTreatment
-  const isAntibody = displayTreatment?.type === TreatmentTypeEnum.ANTIBODY
-  const medication = displayTreatment?.medication
+  if (treatment) {
+    const isAntibody = treatment.type === TreatmentTypeEnum.ANTIBODY
+    const medication = treatment.medication
 
-  const defaultBrand = displayTreatment
-    ? isAntibody
-      ? profileMonoclonalAntibody || ''
-      : medication?.brand || ''
-    : profileMedication || ''
-
-  return {
-    brand: defaultBrand,
-    cause: displayTreatment ? (isAntibody ? '' : displayTreatment.cause) : '',
-    date: treatment ? displayTreatment?.date || formatToday() : formatToday(),
-    lot: displayTreatment ? (isAntibody ? '' : medication?.lot || '') : '',
-    sites: displayTreatment ? (isAntibody ? '' : displayTreatment.sites) : '',
-    type: displayTreatment ? displayTreatment.type : TreatmentTypeEnum.PROPHY,
-    units: displayTreatment
-      ? isAntibody
+    return {
+      brand: isAntibody
+        ? profileMonoclonalAntibody || medication?.brand || ''
+        : medication?.brand || '',
+      cause: isAntibody ? '' : treatment.cause || '',
+      date: treatment.date || formatToday(),
+      lot: isAntibody ? '' : medication?.lot || '',
+      sites: isAntibody ? '' : treatment.sites || '',
+      type: treatment.type,
+      units: isAntibody
         ? '0'
         : medication?.units != null
           ? String(medication.units)
-          : ''
-      : '',
-    uid: displayTreatment?.uid || null,
+          : '',
+      uid: treatment.uid || null,
+    }
+  }
+
+  // Create mode: prefill recurring regimen/medication defaults without leaking
+  // bleed-specific details (type, sites, cause) or old database IDs.
+  const previousWasAntibody =
+    previousTreatment?.type === TreatmentTypeEnum.ANTIBODY &&
+    Boolean(profileMonoclonalAntibody)
+  const defaultType: TreatmentTypeOptions = previousWasAntibody
+    ? TreatmentTypeEnum.ANTIBODY
+    : previousTreatment?.type === TreatmentTypeEnum.PREVENTATIVE
+      ? TreatmentTypeEnum.PREVENTATIVE
+      : TreatmentTypeEnum.PROPHY
+
+  const medication = previousTreatment?.medication
+  const defaultBrand = previousWasAntibody
+    ? profileMonoclonalAntibody || ''
+    : medication?.brand || profileMedication || ''
+
+  return {
+    brand: defaultBrand,
+    cause: '',
+    date: formatToday(),
+    lot: previousWasAntibody ? '' : medication?.lot || '',
+    sites: '',
+    type: defaultType,
+    units: previousWasAntibody
+      ? '0'
+      : medication?.units != null && medication.units > 0
+        ? String(medication.units)
+        : '',
+    uid: null,
   }
 }
 
-/** Whole IU count. `parseInt` would accept `3,500` as 3 and `3500iu` as 3500. Number inputs can also yield a numeric value. */
+/** Whole IU count. Accepts common formatting like "3,500" or "3 500" and normalizes to a positive integer. */
 function parsePositiveUnits(raw: unknown): number | null {
   if (typeof raw === 'number') {
     return Number.isSafeInteger(raw) && raw > 0 ? raw : null
@@ -108,11 +137,11 @@ function parsePositiveUnits(raw: unknown): number | null {
   if (typeof raw !== 'string') {
     return null
   }
-  const trimmed = raw.trim()
-  if (!/^\d+$/.test(trimmed)) {
+  const normalized = raw.trim().replace(/[,\s]+/g, '')
+  if (!/^\d+$/.test(normalized)) {
     return null
   }
-  const units = Number(trimmed)
+  const units = Number(normalized)
   if (!Number.isSafeInteger(units) || units <= 0) {
     return null
   }

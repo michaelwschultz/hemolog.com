@@ -8,8 +8,12 @@ import type { TreatmentType } from '@/lib/db/treatments'
 interface ActionMenuProps {
   treatment: TreatmentType
   onEdit: (treatment: TreatmentType) => void
-  onDelete: (uid: string) => void
+  onDelete: (treatment: TreatmentType) => void
 }
+
+const MENU_WIDTH = 144
+const ESTIMATED_MENU_HEIGHT = 104
+const VIEWPORT_PADDING = 8
 
 export default function ActionMenu({
   treatment,
@@ -22,23 +26,32 @@ export default function ActionMenu({
   const menuRef = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
 
-  // Track if component is mounted (for portal)
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  // Calculate menu position when opening
+  // Calculate viewport-safe menu position when opening
   useEffect(() => {
     if (isOpen && buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect()
-      setMenuPosition({
-        top: rect.bottom + 4,
-        left: rect.right - 128, // 128px = w-32 menu width
-      })
+      const opensUpward =
+        rect.bottom + 4 + ESTIMATED_MENU_HEIGHT >
+        window.innerHeight - VIEWPORT_PADDING
+      const top = opensUpward
+        ? Math.max(VIEWPORT_PADDING, rect.top - ESTIMATED_MENU_HEIGHT - 4)
+        : rect.bottom + 4
+      const left = Math.max(
+        VIEWPORT_PADDING,
+        Math.min(
+          rect.right - MENU_WIDTH,
+          window.innerWidth - MENU_WIDTH - VIEWPORT_PADDING
+        )
+      )
+      setMenuPosition({ top, left })
     }
   }, [isOpen])
 
-  // Close menu when clicking outside
+  // Close menu when clicking outside, scrolling, or pressing Escape
   useEffect(() => {
     if (!isOpen) return
 
@@ -54,27 +67,35 @@ export default function ActionMenu({
       }
     }
 
-    // Close on scroll to prevent menu from floating away
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setIsOpen(false)
+        buttonRef.current?.focus()
+      }
+    }
+
     const handleScroll = () => setIsOpen(false)
 
     document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
     window.addEventListener('scroll', handleScroll, true)
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('scroll', handleScroll, true)
     }
   }, [isOpen])
 
   const handleEdit = () => {
     setIsOpen(false)
-    // Trigger edit immediately; click handlers will stop propagation.
     onEdit(treatment)
   }
 
   const handleDelete = () => {
     setIsOpen(false)
     if (treatment.uid) {
-      onDelete(treatment.uid)
+      onDelete(treatment)
     }
   }
 
@@ -82,23 +103,27 @@ export default function ActionMenu({
     isOpen && mounted ? (
       <div
         ref={menuRef}
-        className='fixed z-[9999] w-32 rounded-2xl border border-line bg-surface py-1 shadow-lg'
+        role='menu'
+        className='fixed z-[9999] w-36 rounded-2xl border border-line bg-surface py-1 shadow-lg'
         style={{ top: menuPosition.top, left: menuPosition.left }}
       >
         <button
           type='button'
-          className='block w-full cursor-pointer px-4 py-2 text-left text-sm text-ink hover:bg-paper'
+          role='menuitem'
+          className='block w-full cursor-pointer px-4 py-2.5 text-left text-sm text-ink hover:bg-paper'
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
             handleEdit()
           }}
         >
-          Update
+          Edit
         </button>
+        <div className='my-1 border-t border-line' />
         <button
           type='button'
-          className='block w-full cursor-pointer px-4 py-2 text-left text-sm text-primary-700 hover:bg-primary-50'
+          role='menuitem'
+          className='block w-full cursor-pointer px-4 py-2.5 text-left text-sm text-primary-700 hover:bg-primary-50'
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
@@ -115,12 +140,13 @@ export default function ActionMenu({
       <button
         ref={buttonRef}
         type='button'
-        className='cursor-pointer p-1 text-slate hover:text-ink'
+        className='-my-2 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-slate transition-colors hover:bg-paper hover:text-ink'
         aria-label='Treatment actions'
+        aria-haspopup='menu'
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
       >
-        <IconDots size={16} />
+        <IconDots size={18} />
       </button>
 
       {menu && createPortal(menu, document.body)}

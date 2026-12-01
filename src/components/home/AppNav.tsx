@@ -43,11 +43,10 @@ export function AppNav(): ReactElement {
           <Link
             key={item.href}
             href={item.href}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
+            className={`rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
               isActive ? 'bg-ink text-paper' : 'text-slate hover:text-ink'
             }`}
-            role='tab'
-            aria-selected={isActive}
+            aria-current={isActive ? 'page' : undefined}
           >
             {item.label}
           </Link>

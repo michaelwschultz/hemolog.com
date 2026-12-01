@@ -1,11 +1,16 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
-export default function Logo() {
+interface LogoProps {
+  href?: string
+}
+
+export default function Logo({ href = '/' }: LogoProps) {
   return (
     <Link
-      href='/'
-      className='inline-block text-ink h-[25px] sm:h-[36px] relative w-[85px] sm:w-[122px]'
+      href={href}
+      aria-label='Hemolog home'
+      className='relative inline-block h-[25px] w-[85px] text-ink sm:h-[36px] sm:w-[122px]'
     >
       <Image
         src='/images/hemolog-logo-2x-dark.png'

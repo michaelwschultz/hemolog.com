@@ -1,12 +1,5 @@
 import { useFormik } from 'formik'
-import {
-  forwardRef,
-  useCallback,
-  useId,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { track } from '@/components/shared/analytics'
 import { useAuth } from '@/lib/auth'
@@ -23,361 +16,390 @@ import {
   type TreatmentFormValues,
   validateTreatmentValues,
 } from '@/lib/treatmentForm'
+import { TREATMENT_TYPE_STYLES } from '@/lib/treatmentStyles'
 import type { AttachedUserType } from '@/lib/types/users'
 
 interface TreatmentModalProps {
+  formId: string
   treatment?: TreatmentType
   previousTreatment?: TreatmentType
   onSuccess?: () => void
+  onPendingChange?: (pending: boolean) => void
 }
 
-export default forwardRef<{ handleSubmit: () => void }, TreatmentModalProps>(
-  function TreatmentModalContent(props, ref) {
-    const { treatment, previousTreatment, onSuccess } = props
-    const { user } = useAuth()
-    const { person } = useUserQuery(user?.uid)
+const PRIMARY_TYPES: TreatmentTypeOptions[] = [
+  TreatmentTypeEnum.PROPHY,
+  TreatmentTypeEnum.BLEED,
+  TreatmentTypeEnum.PREVENTATIVE,
+]
 
-    const dateId = useId()
-    const brandId = useId()
-    const unitsId = useId()
-    const lotId = useId()
-    const sitesId = useId()
-    const causeId = useId()
+export default function TreatmentModalContent(props: TreatmentModalProps) {
+  const { formId, treatment, previousTreatment, onSuccess, onPendingChange } =
+    props
+  const { user } = useAuth()
+  const { person } = useUserQuery(user?.uid)
 
-    const hasSubmittedRef = useRef(false)
-    const onSuccessRef = useRef(onSuccess)
-    onSuccessRef.current = onSuccess
+  const dateId = useId()
+  const dateErrorId = useId()
+  const brandId = useId()
+  const brandErrorId = useId()
+  const unitsId = useId()
+  const unitsErrorId = useId()
+  const lotId = useId()
+  const sitesId = useId()
+  const causeId = useId()
 
-    const mutations = useTreatmentMutations({
-      onCreateSuccess: () => onSuccessRef.current?.(),
-      onUpdateSuccess: () => onSuccessRef.current?.(),
-      onError: () => {
-        hasSubmittedRef.current = false
-      },
-    })
-    const mutationsRef = useRef(mutations)
-    mutationsRef.current = mutations
+  const hasSubmittedRef = useRef(false)
+  const onSuccessRef = useRef(onSuccess)
+  onSuccessRef.current = onSuccess
 
-    const userRef = useRef(user)
-    userRef.current = user
+  const mutations = useTreatmentMutations({
+    onCreateSuccess: () => onSuccessRef.current?.(),
+    onUpdateSuccess: () => onSuccessRef.current?.(),
+    onError: () => {
+      hasSubmittedRef.current = false
+    },
+  })
+  const mutationsRef = useRef(mutations)
+  mutationsRef.current = mutations
 
-    const personRef = useRef(person)
-    personRef.current = person
+  const isSubmitting = mutations.isCreating || mutations.isUpdating
 
-    const treatmentRef = useRef(treatment)
-    treatmentRef.current = treatment
+  useEffect(() => {
+    onPendingChange?.(isSubmitting)
+    return () => {
+      onPendingChange?.(false)
+    }
+  }, [isSubmitting, onPendingChange])
 
-    const submitTreatment = useCallback((values: TreatmentFormValues) => {
-      const treatmentUser: AttachedUserType = {
-        email: userRef.current?.email || '',
-        name: userRef.current?.name || '',
-        photoUrl: userRef.current?.photoUrl || '',
-        uid: userRef.current?.uid || '',
-      }
+  const userRef = useRef(user)
+  userRef.current = user
 
-      const payload = buildTreatmentPayload(
-        values,
-        treatmentUser,
-        personRef.current?.monoclonalAntibody
-      )
+  const personRef = useRef(person)
+  personRef.current = person
 
-      if (treatmentRef.current?.uid) {
-        mutationsRef.current.updateTreatment({
-          uid: treatmentRef.current.uid,
-          userUid: userRef.current?.uid || '',
-          data: {
-            ...payload,
-            createdAt: treatmentRef.current.createdAt,
-          },
-        })
-        return
-      }
+  const treatmentRef = useRef(treatment)
+  treatmentRef.current = treatment
 
-      mutationsRef.current.createTreatment(payload)
-    }, [])
+  const submitTreatment = useCallback((values: TreatmentFormValues) => {
+    const treatmentUser: AttachedUserType = {
+      email: userRef.current?.email || '',
+      name: userRef.current?.name || '',
+      photoUrl: userRef.current?.photoUrl || '',
+      uid: userRef.current?.uid || '',
+    }
 
-    const submitTreatmentRef = useRef(submitTreatment)
-    submitTreatmentRef.current = submitTreatment
-
-    const onSubmit = useCallback((values: TreatmentFormValues) => {
-      if (hasSubmittedRef.current) {
-        return
-      }
-      hasSubmittedRef.current = true
-
-      if (treatmentRef.current && !treatmentRef.current.uid) {
-        toast.error('Treatment database entry not found')
-        hasSubmittedRef.current = false
-        return
-      }
-
-      submitTreatmentRef.current(values)
-    }, [])
-
-    const [initialValues] = useState(() =>
-      getTreatmentFormInitialValues(
-        treatment,
-        previousTreatment,
-        person?.medication,
-        person?.monoclonalAntibody
-      )
+    const payload = buildTreatmentPayload(
+      values,
+      treatmentUser,
+      personRef.current?.monoclonalAntibody
     )
 
-    const formik = useFormik({
-      initialValues,
-      enableReinitialize: false,
-      validate: validateTreatmentValues,
-      onSubmit,
+    track('Logged Treatment', {
+      type: values.type,
     })
 
-    const formikRef = useRef(formik)
-    formikRef.current = formik
+    if (treatmentRef.current?.uid) {
+      mutationsRef.current.updateTreatment({
+        uid: treatmentRef.current.uid,
+        userUid: userRef.current?.uid || '',
+        data: {
+          ...payload,
+          createdAt: treatmentRef.current.createdAt,
+        },
+      })
+      return
+    }
 
-    const selectTreatmentType = (type: TreatmentTypeOptions) => {
-      const current = formikRef.current.values
-      if (type === TreatmentTypeEnum.ANTIBODY) {
-        formikRef.current.setValues({
-          ...current,
-          type,
-          brand: personRef.current?.monoclonalAntibody || '',
-          cause: '',
-          sites: '',
-          units: '0',
-          lot: '',
-        })
-        return
-      }
+    mutationsRef.current.createTreatment(payload)
+  }, [])
 
-      const leavingAntibody = current.type === TreatmentTypeEnum.ANTIBODY
+  const submitTreatmentRef = useRef(submitTreatment)
+  submitTreatmentRef.current = submitTreatment
+
+  const onSubmit = useCallback((values: TreatmentFormValues) => {
+    if (hasSubmittedRef.current) {
+      return
+    }
+    hasSubmittedRef.current = true
+
+    if (treatmentRef.current && !treatmentRef.current.uid) {
+      toast.error('Treatment database entry not found')
+      hasSubmittedRef.current = false
+      return
+    }
+
+    submitTreatmentRef.current(values)
+  }, [])
+
+  const [initialValues] = useState(() =>
+    getTreatmentFormInitialValues(
+      treatment,
+      previousTreatment,
+      person?.medication,
+      person?.monoclonalAntibody
+    )
+  )
+
+  const formik = useFormik({
+    initialValues,
+    enableReinitialize: false,
+    validate: validateTreatmentValues,
+    onSubmit,
+  })
+
+  const formikRef = useRef(formik)
+  formikRef.current = formik
+
+  const selectTreatmentType = (type: TreatmentTypeOptions) => {
+    const current = formikRef.current.values
+    if (type === TreatmentTypeEnum.ANTIBODY) {
       formikRef.current.setValues({
         ...current,
         type,
-        cause: type === TreatmentTypeEnum.BLEED ? current.cause : '',
-        sites: type === TreatmentTypeEnum.BLEED ? current.sites : '',
-        ...(leavingAntibody
-          ? {
-              brand: personRef.current?.medication || '',
-              cause: '',
-              sites: '',
-              units: '',
-              lot: '',
-            }
-          : {}),
+        brand: personRef.current?.monoclonalAntibody || '',
+        cause: '',
+        sites: '',
+        units: '0',
+        lot: '',
       })
+      return
     }
 
-    const handleSubmit = useCallback(() => {
-      track('Logged Treatment', {
-        type: formikRef.current.values.type,
-      })
-      formikRef.current.submitForm()
-    }, [])
+    const leavingAntibody = current.type === TreatmentTypeEnum.ANTIBODY
+    formikRef.current.setValues({
+      ...current,
+      type,
+      cause: type === TreatmentTypeEnum.BLEED ? current.cause : '',
+      sites: type === TreatmentTypeEnum.BLEED ? current.sites : '',
+      ...(leavingAntibody
+        ? {
+            brand: personRef.current?.medication || '',
+            cause: '',
+            sites: '',
+            units: '',
+            lot: '',
+          }
+        : {}),
+    })
+  }
 
-    useImperativeHandle(ref, () => ({ handleSubmit }), [handleSubmit])
+  const inputBase = 'field min-h-[44px] px-4 py-2.5 text-base'
+  const typeButtonBase =
+    'rounded-xl px-2.5 sm:px-3 text-sm font-medium transition-all active:scale-[0.98] min-h-[44px] cursor-pointer'
+  const inactiveTypeButton =
+    'bg-paper text-slate border border-line hover:bg-line/60 hover:text-ink'
+  const showBleedFields = formik.values.type === TreatmentTypeEnum.BLEED
+  const showMedicationFields = formik.values.type !== TreatmentTypeEnum.ANTIBODY
 
-    const inputBase = 'field min-h-[44px] px-4 py-2.5 text-base'
-    const typeButtonBase =
-      'rounded-xl text-sm font-medium transition-all active:scale-[0.98] min-h-[44px]'
-    const showBleedFields = formik.values.type === TreatmentTypeEnum.BLEED
-    const showMedicationFields =
-      formik.values.type !== TreatmentTypeEnum.ANTIBODY
+  const showDateError = Boolean(
+    (formik.touched.date || formik.submitCount > 0) && formik.errors.date
+  )
+  const showBrandError = Boolean(
+    (formik.touched.brand || formik.submitCount > 0) && formik.errors.brand
+  )
+  const showUnitsError = Boolean(
+    (formik.touched.units || formik.submitCount > 0) && formik.errors.units
+  )
 
-    return (
-      <div className='p-4 sm:p-6'>
-        <form onSubmit={formik.handleSubmit} className='space-y-5'>
-          <div>
-            <p className='text-xs font-medium text-slate uppercase tracking-wide mb-3'>
-              Treatment type
-            </p>
-            <div className='grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3'>
+  return (
+    <form id={formId} onSubmit={formik.handleSubmit} className='space-y-4'>
+      <fieldset className='m-0 border-0 p-0 pb-1'>
+        <legend className='mb-3 text-xs font-medium tracking-wide text-slate uppercase'>
+          Treatment type
+        </legend>
+        <div className='grid grid-cols-3 gap-3'>
+          {PRIMARY_TYPES.map((typeOption) => {
+            const meta = TREATMENT_TYPE_STYLES[typeOption]
+            const isSelected = formik.values.type === typeOption
+            return (
               <button
+                key={typeOption}
                 type='button'
-                onClick={() => selectTreatmentType(TreatmentTypeEnum.PROPHY)}
+                aria-pressed={isSelected}
+                onClick={() => selectTreatmentType(typeOption)}
                 className={`${typeButtonBase} ${
-                  formik.values.type === TreatmentTypeEnum.PROPHY
-                    ? 'bg-amber-100 text-amber-900 border-2 border-amber-300 shadow-sm'
-                    : 'bg-paper text-slate border border-line hover:bg-line hover:border-line'
+                  isSelected ? meta.activeButtonClass : inactiveTypeButton
                 }`}
               >
-                Prophy
+                {meta.buttonLabel}
               </button>
-              <button
-                type='button'
-                onClick={() => selectTreatmentType(TreatmentTypeEnum.BLEED)}
-                className={`${typeButtonBase} ${
-                  formik.values.type === TreatmentTypeEnum.BLEED
-                    ? 'bg-emerald-100 text-emerald-900 border-2 border-emerald-300 shadow-sm'
-                    : 'bg-paper text-slate border border-line hover:bg-line hover:border-line'
-                }`}
-              >
-                Bleed
-              </button>
-              <button
-                type='button'
-                onClick={() =>
-                  selectTreatmentType(TreatmentTypeEnum.PREVENTATIVE)
-                }
-                className={`${typeButtonBase} ${
-                  formik.values.type === TreatmentTypeEnum.PREVENTATIVE
-                    ? 'bg-primary-50 text-primary-800 border-2 border-primary-300 shadow-sm'
-                    : 'bg-paper text-slate border border-line hover:bg-line hover:border-line'
-                }`}
-              >
-                Preventative
-              </button>
-            </div>
-          </div>
+            )
+          })}
+        </div>
 
-          {person?.monoclonalAntibody && (
-            <button
-              type='button'
-              onClick={() => selectTreatmentType(TreatmentTypeEnum.ANTIBODY)}
-              className={`w-full ${typeButtonBase} ${
-                formik.values.type === TreatmentTypeEnum.ANTIBODY
-                  ? 'bg-sky-100 text-sky-900 border-2 border-sky-300 shadow-sm'
-                  : 'bg-paper text-slate border border-line hover:bg-line hover:border-line'
-              }`}
-            >
-              Monoclonal antibody
-            </button>
-          )}
+        {person?.monoclonalAntibody && (
+          <button
+            type='button'
+            aria-pressed={formik.values.type === TreatmentTypeEnum.ANTIBODY}
+            onClick={() => selectTreatmentType(TreatmentTypeEnum.ANTIBODY)}
+            className={`mt-3 w-full ${typeButtonBase} ${
+              formik.values.type === TreatmentTypeEnum.ANTIBODY
+                ? TREATMENT_TYPE_STYLES[TreatmentTypeEnum.ANTIBODY]
+                    .activeButtonClass
+                : inactiveTypeButton
+            }`}
+          >
+            {TREATMENT_TYPE_STYLES[TreatmentTypeEnum.ANTIBODY].buttonLabel}
+          </button>
+        )}
+      </fieldset>
 
+      <div>
+        <label
+          htmlFor={dateId}
+          className='mb-1.5 block text-sm font-medium text-ink'
+        >
+          Date
+        </label>
+        <input
+          id={dateId}
+          name='date'
+          type='date'
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          value={formik.values.date}
+          aria-invalid={showDateError}
+          aria-describedby={showDateError ? dateErrorId : undefined}
+          className={inputBase}
+        />
+        {showDateError && (
+          <p id={dateErrorId} className='mt-1 text-sm text-primary-600'>
+            {formik.errors.date}
+          </p>
+        )}
+      </div>
+
+      {showMedicationFields && (
+        <>
           <div>
             <label
-              htmlFor={dateId}
-              className='block text-sm font-medium text-slate mb-1.5'
+              htmlFor={brandId}
+              className='mb-1.5 block text-sm font-medium text-ink'
             >
-              Date
+              Medication
             </label>
             <input
-              id={dateId}
-              name='date'
-              type='date'
+              id={brandId}
+              name='brand'
+              type='text'
+              autoComplete='off'
               onChange={formik.handleChange}
-              value={formik.values.date}
+              onBlur={formik.handleBlur}
+              placeholder='Brand name'
+              value={formik.values.brand}
+              aria-invalid={showBrandError}
+              aria-describedby={showBrandError ? brandErrorId : undefined}
               className={inputBase}
             />
-            {formik.errors.date && (
-              <p className='mt-1 text-sm text-primary-600'>
-                {formik.errors.date}
+            {showBrandError && (
+              <p id={brandErrorId} className='mt-1 text-sm text-primary-600'>
+                {formik.errors.brand}
               </p>
             )}
           </div>
 
-          {showMedicationFields && (
-            <>
-              <div>
-                <label
-                  htmlFor={brandId}
-                  className='block text-sm font-medium text-slate mb-1.5'
-                >
-                  Medication
-                </label>
-                <input
-                  id={brandId}
-                  name='brand'
-                  type='text'
-                  onChange={formik.handleChange}
-                  placeholder='Brand name'
-                  value={formik.values.brand}
-                  className={inputBase}
-                />
-                {formik.errors.brand && (
-                  <p className='mt-1 text-sm text-primary-600'>
-                    {formik.errors.brand}
-                  </p>
-                )}
-              </div>
+          <div>
+            <label
+              htmlFor={unitsId}
+              className='mb-1.5 block text-sm font-medium text-ink'
+            >
+              Units
+            </label>
+            <div className='relative'>
+              <input
+                id={unitsId}
+                name='units'
+                type='text'
+                inputMode='numeric'
+                autoComplete='off'
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                placeholder='3000'
+                value={formik.values.units}
+                aria-invalid={showUnitsError}
+                aria-describedby={showUnitsError ? unitsErrorId : undefined}
+                className={`${inputBase} pr-12 font-mono`}
+              />
+              <span
+                aria-hidden='true'
+                className='pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 font-mono text-xs font-medium text-slate'
+              >
+                IU
+              </span>
+            </div>
+            {showUnitsError && (
+              <p id={unitsErrorId} className='mt-1 text-sm text-primary-600'>
+                {formik.errors.units}
+              </p>
+            )}
+          </div>
 
-              <div>
-                <label
-                  htmlFor={unitsId}
-                  className='block text-sm font-medium text-slate mb-1.5'
-                >
-                  Units
-                </label>
-                <div className='relative'>
-                  <input
-                    id={unitsId}
-                    name='units'
-                    type='number'
-                    onChange={formik.handleChange}
-                    placeholder='3000'
-                    value={formik.values.units}
-                    className={`${inputBase} pr-14`}
-                  />
-                  <span className='absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate'>
-                    units
-                  </span>
-                </div>
-                {formik.errors.units && (
-                  <p className='mt-1 text-sm text-primary-600'>
-                    {formik.errors.units}
-                  </p>
-                )}
-              </div>
+          <div>
+            <label
+              htmlFor={lotId}
+              className='mb-1.5 block text-sm font-medium text-ink'
+            >
+              Lot number{' '}
+              <span className='font-normal text-slate'>(optional)</span>
+            </label>
+            <input
+              id={lotId}
+              name='lot'
+              type='text'
+              autoComplete='off'
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              placeholder='Lot number'
+              value={formik.values.lot}
+              className={inputBase}
+            />
+          </div>
+        </>
+      )}
 
-              <div>
-                <label
-                  htmlFor={lotId}
-                  className='block text-sm font-medium text-slate mb-1.5'
-                >
-                  Lot Number
-                </label>
-                <input
-                  id={lotId}
-                  name='lot'
-                  type='text'
-                  onChange={formik.handleChange}
-                  placeholder='Lot number'
-                  value={formik.values.lot}
-                  className={inputBase}
-                />
-              </div>
-            </>
-          )}
+      {showBleedFields && (
+        <>
+          <div>
+            <label
+              htmlFor={sitesId}
+              className='mb-1.5 block text-sm font-medium text-ink'
+            >
+              Bleed sites{' '}
+              <span className='font-normal text-slate'>(optional)</span>
+            </label>
+            <input
+              id={sitesId}
+              name='sites'
+              type='text'
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              placeholder='Left ankle, right knee'
+              value={formik.values.sites}
+              className={inputBase}
+            />
+          </div>
 
-          {showBleedFields && (
-            <>
-              <div>
-                <label
-                  htmlFor={sitesId}
-                  className='block text-sm font-medium text-slate mb-1.5'
-                >
-                  Affected Areas
-                </label>
-                <input
-                  id={sitesId}
-                  name='sites'
-                  type='text'
-                  onChange={formik.handleChange}
-                  placeholder='Left ankle, right knee'
-                  value={formik.values.sites}
-                  className={inputBase}
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor={causeId}
-                  className='block text-sm font-medium text-slate mb-1.5'
-                >
-                  Cause of Bleed
-                </label>
-                <input
-                  id={causeId}
-                  name='cause'
-                  type='text'
-                  onChange={formik.handleChange}
-                  placeholder='Ran into a door'
-                  value={formik.values.cause}
-                  className={inputBase}
-                />
-              </div>
-            </>
-          )}
-        </form>
-      </div>
-    )
-  }
-)
+          <div>
+            <label
+              htmlFor={causeId}
+              className='mb-1.5 block text-sm font-medium text-ink'
+            >
+              Cause <span className='font-normal text-slate'>(optional)</span>
+            </label>
+            <input
+              id={causeId}
+              name='cause'
+              type='text'
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              placeholder='Ran into a door'
+              value={formik.values.cause}
+              className={inputBase}
+            />
+          </div>
+        </>
+      )}
+    </form>
+  )
+}

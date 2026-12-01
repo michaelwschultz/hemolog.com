@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import TreatmentTable from '@/components/home/treatmentTable'
 import { useAuth } from '@/lib/auth'
 import type { TreatmentType } from '@/lib/db/treatments'
@@ -13,17 +13,6 @@ interface Props {
 export default function EmergencyInfo(props: Props): React.ReactElement {
   const { person, treatments } = props
   const { user } = useAuth()
-  const [smallerThanSmall, setSmallerThanSmall] = React.useState(false)
-
-  React.useEffect(() => {
-    const checkMobile = () => {
-      setSmallerThanSmall(window.innerWidth < 640) // Tailwind's sm breakpoint
-    }
-
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
 
   if (person) {
     return (
@@ -51,11 +40,8 @@ export default function EmergencyInfo(props: Props): React.ReactElement {
         </div>
 
         <div className='h-8' />
-        <div className='flex justify-between items-center'>
+        <div className='mb-3 flex items-center justify-between'>
           <h5 className='text-lg font-semibold'>Most recent treatments</h5>
-          <span className='text-sm text-slate' suppressHydrationWarning>
-            {smallerThanSmall && 'Swipe →'}
-          </span>
         </div>
         {person.uid ? (
           <TreatmentTable

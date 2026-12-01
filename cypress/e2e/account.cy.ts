@@ -64,8 +64,8 @@ describe('Account', () => {
 
   it('can update treatment', () => {
     cy.visit('/app')
-    openTreatmentMenuFor('PROPHY')
-    cy.contains('button', /^Update$/).click()
+    openTreatmentMenuFor('Prophy')
+    cy.contains('button', /^Edit$/).click()
     cy.contains('h2', 'Edit treatment')
     cy.contains('button', 'Preventative').click()
     cy.get('input[name="brand"]').clear().type('Advate')
@@ -78,7 +78,7 @@ describe('Account', () => {
 
   it('can delete treatment', () => {
     cy.visit('/app')
-    openTreatmentMenuFor('BLEED')
+    openTreatmentMenuFor('Bleed')
     cy.contains('button', /^Delete$/).click()
     cy.contains('button', 'Delete treatment').click()
 
@@ -96,7 +96,7 @@ describe('Account', () => {
     statValueFor('Treatments').then(($value) => {
       cy.get('table tbody tr').then(($rows) => {
         cy.get('table')
-          .parent()
+          .closest('.surface')
           .invoke('text')
           .then((tableText) => {
             const total =

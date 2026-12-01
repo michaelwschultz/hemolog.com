@@ -1,16 +1,27 @@
+import type { ReactElement } from 'react'
+
 interface Props {
   value: string | number
   label: React.ReactNode
+  sublabel?: string
   loading?: boolean
+  muted?: boolean
+  accent?: 'none' | 'bleed' | 'clear'
   type?: 'default' | 'success' | 'warning' | 'error'
-  shadow?: boolean
   style?: React.CSSProperties
 }
 
-import type { ReactElement } from 'react'
-
 export default function StatCard(props: Props): ReactElement {
-  const { value, label, loading = false, type = 'default', style } = props
+  const {
+    value,
+    label,
+    sublabel,
+    loading = false,
+    muted = false,
+    accent = 'none',
+    type = 'default',
+    style,
+  } = props
 
   const typeClasses = {
     default: '',
@@ -19,21 +30,52 @@ export default function StatCard(props: Props): ReactElement {
     error: 'bg-error-50',
   }
 
+  const isBleedAccent = accent === 'bleed'
+  const cardSurfaceClass = isBleedAccent
+    ? 'rounded-2xl border border-primary-200 bg-primary-50/80 dark:bg-primary-50'
+    : `surface ${typeClasses[type]}`
+
+  const valueColorClass = isBleedAccent
+    ? 'text-primary-600'
+    : muted
+      ? 'text-slate'
+      : 'text-ink'
+
+  const labelColorClass = isBleedAccent ? 'text-primary-800/80' : 'text-slate'
+
   return (
     <div
-      className={`assay min-h-[116px] p-5 ${typeClasses[type]}`}
+      className={`${cardSurfaceClass} flex min-h-[112px] flex-col justify-between p-4 sm:p-5`}
       style={style}
     >
       {loading ? (
-        <div className='flex h-full min-h-[76px] items-center'>
-          <div className='h-5 w-5 animate-spin rounded-full border-2 border-line border-t-primary-500' />
+        <div className='animate-pulse space-y-3' aria-hidden='true'>
+          <div className='h-7 w-16 rounded-lg bg-line' />
+          <div className='h-4 w-24 rounded-md bg-line/70' />
         </div>
       ) : (
         <>
-          <div className='font-mono text-2xl font-medium tracking-tight text-ink'>
+          <div
+            className={`font-mono text-xl font-medium tracking-tight sm:text-2xl ${valueColorClass}`}
+          >
             {value}
           </div>
-          <div className='mt-2 text-sm leading-snug text-slate'>{label}</div>
+          <div
+            className={`mt-2 text-xs leading-snug sm:text-sm ${labelColorClass}`}
+          >
+            {label}
+          </div>
+          {sublabel ? (
+            <div
+              className={`mt-1 text-xs ${
+                accent === 'clear'
+                  ? 'font-medium text-success-700'
+                  : 'text-slate/80'
+              }`}
+            >
+              {sublabel}
+            </div>
+          ) : null}
         </>
       )}
     </div>

@@ -2,7 +2,7 @@
 
 import { useFormik } from 'formik'
 import type React from 'react'
-import { useRef } from 'react'
+import { useId, useRef } from 'react'
 
 import { Popup } from '@/components/shared/popup'
 import { useAuth } from '@/lib/auth'
@@ -20,6 +20,9 @@ export default function FeedbackModal(
 ): React.ReactElement {
   const { visible, setVisible } = props
   const { user } = useAuth()
+  const formId = useId()
+  const messageId = useId()
+  const errorId = useId()
   const resetFormRef = useRef<(() => void) | null>(null)
 
   const { createFeedback, isCreating } = useFeedbackMutations({
@@ -33,6 +36,13 @@ export default function FeedbackModal(
     initialValues: {
       message: '',
     },
+    validate: (values) => {
+      const errors: { message?: string } = {}
+      if (!values.message.trim()) {
+        errors.message = 'Please enter a short note before sending.'
+      }
+      return errors
+    },
     onSubmit: (values) => {
       const feedbackUser: AttachedUserType = {
         email: user?.email || '',
@@ -42,7 +52,7 @@ export default function FeedbackModal(
       }
 
       const feedbackPayload: FeedbackType = {
-        ...values,
+        message: values.message.trim(),
         createdAt: new Date().toISOString(),
         user: feedbackUser,
       }
@@ -57,42 +67,67 @@ export default function FeedbackModal(
     formik.resetForm()
   }
 
+  const showError = Boolean(
+    (formik.touched.message || formik.submitCount > 0) && formik.errors.message
+  )
+
   return (
-    <Popup open={visible} title='Feedback' onClose={closeModal}>
-      <div className='p-6'>
-        <p className='text-sm text-slate'>Hemolog.com</p>
-        <p className='mt-4 text-ink'>
-          If you've run into a bug or have an idea for how Hemolog could work
-          better for you, let me know.
-        </p>
-        <form className='mt-4' onSubmit={formik.handleSubmit}>
-          <label
-            htmlFor='feedback-message'
-            className='mb-1 block text-sm font-medium text-ink'
-          >
-            Your feedback
-          </label>
-          <textarea
-            id='feedback-message'
-            name='message'
-            onChange={formik.handleChange}
-            placeholder="Your thoughts are appreciated, feel free to write as much or as little as you'd like."
-            value={formik.values.message}
-            rows={4}
-            className='field resize-y'
-          />
-        </form>
-        <div className='mt-4 flex justify-end'>
+    <Popup
+      open={visible}
+      title='Feedback'
+      onClose={closeModal}
+      footer={
+        <div className='flex justify-end gap-2'>
           <button
             type='button'
-            className='btn btn-primary'
-            disabled={isCreating}
-            onClick={() => formik.submitForm()}
+            className='btn btn-secondary'
+            onClick={closeModal}
           >
-            Send feedback
+            Cancel
+          </button>
+          <button
+            type='submit'
+            form={formId}
+            className='btn btn-primary'
+            disabled={isCreating || !formik.values.message.trim()}
+          >
+            {isCreating && (
+              <span className='h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white' />
+            )}
+            {isCreating ? 'Sending...' : 'Send feedback'}
           </button>
         </div>
-      </div>
+      }
+    >
+      <p className='text-sm leading-relaxed text-slate'>
+        If you've run into a bug or have an idea for how Hemolog could work
+        better for you, let me know.
+      </p>
+      <form id={formId} className='mt-4' onSubmit={formik.handleSubmit}>
+        <label
+          htmlFor={messageId}
+          className='mb-1.5 block text-sm font-medium text-ink'
+        >
+          Your feedback
+        </label>
+        <textarea
+          id={messageId}
+          name='message'
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          placeholder="Your thoughts are appreciated, feel free to write as much or as little as you'd like."
+          value={formik.values.message}
+          aria-invalid={showError}
+          aria-describedby={showError ? errorId : undefined}
+          rows={4}
+          className='field resize-y'
+        />
+        {showError && (
+          <p id={errorId} className='mt-1 text-sm text-primary-600'>
+            {formik.errors.message}
+          </p>
+        )}
+      </form>
     </Popup>
   )
 }
