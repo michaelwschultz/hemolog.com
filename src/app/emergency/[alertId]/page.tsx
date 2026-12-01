@@ -92,7 +92,13 @@ const Emergency = (): ReactElement => {
 
         {mounted && person && (
           <EmergencyInfo
-            person={person}
+            person={
+              // Example demo shows the site's static photo so it matches the
+              // blog and emergency card artwork, not the real account avatar.
+              isExample
+                ? { ...person, photoUrl: '/images/michael-schultz.jpg' }
+                : person
+            }
             treatments={treatments}
             isExample={isExample}
           />
