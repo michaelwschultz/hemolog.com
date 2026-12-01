@@ -53,3 +53,6 @@ cypress/screenshots/
 .cursor/hooks/state/
 .plans/
 .env*.local
+
+.vercel
+.env*
