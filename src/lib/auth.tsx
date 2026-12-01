@@ -142,7 +142,7 @@ function useProvideAuth() {
       setUser(formattedUser)
       setLoading(false)
 
-      cookie.set('hemolog-auth', {
+      cookie.set('hemolog-auth', '1', {
         expires: 1,
       })
 
